@@ -43,3 +43,4 @@ Use these pre-seeded profiles to explore the system:
 ---
 
 ## 📂 File Structure
+mp online/ │ ├── index.html # HTML layout containing login, admin panel, and employee views ├── style.css # Custom cyber-purple glassmorphic styling and animations ├── app.js # Main state logic, role authentication, and local storage syncing └── README.md # Documentation and user setup instructions
