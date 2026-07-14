@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusFlow - Premium Employee Task Management System</title>
+  <!-- FontAwesome Icons for Premium Look -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="logo">
+      <i class="fa-solid fa-cube fa-spin" style="--fa-animation-duration: 3s;"></i>
+      <span>NexusFlow</span>
+    </div>
+    <div class="nav-right" id="nav-right-container" style="display: none;">
+      <div class="user-badge" id="header-user-badge">
+        <i class="fa-solid fa-circle-user"></i>
+        <span id="header-username">Admin</span>
+      </div>
+      <button class="btn btn-secondary btn-logout" id="btn-header-logout">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main class="view-container">
+
+    <!-- 1. LOGIN VIEW -->
+    <section id="login-section" class="view-section">
+      <div class="glass-card login-card">
+        <div class="login-header">
+          <h1>Welcome Back</h1>
+          <p>Login to manage your daily objectives</p>
+        </div>
+
+        <div class="role-selector">
+          <button type="button" class="role-btn active" id="btn-select-admin" onclick="switchLoginRole('admin')">
+            <i class="fa-solid fa-user-shield"></i> Admin
+          </button>
+          <button type="button" class="role-btn" id="btn-select-employee" onclick="switchLoginRole('employee')">
+            <i class="fa-solid fa-users"></i> Employee
+          </button>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <div class="input-wrapper">
+              <input type="email" id="login-email" class="form-control" placeholder="name@company.com" required autocomplete="username">
+              <i class="fa-solid fa-envelope"></i>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="input-wrapper">
+              <input type="password" id="login-password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;" id="btn-login-submit">
+            <span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <div class="credentials-hint" id="login-credentials-hint">
+          <strong>Demo Admin:</strong> admin@task.com / admin123<br>
+          <strong>Demo Employee:</strong> emp101@task.com / emp123 (EMP101)
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ADMIN DASHBOARD VIEW -->
+    <section id="admin-dashboard-section" class="dashboard-view" style="display: none;">
+      
+      <!-- Metrics Overview -->
+      <div class="metrics-grid">
+        <div class="glass-card metric-card">
+          <div class="metric-icon blue">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+          <div class="metric-info">
+            <h3>Total Tasks</h3>
+            <p id="metric-admin-total">0</p>
+          </div>
+        </div>
+        <div class="glass-card metric-card">
+          <div class="metric-icon green">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div class="metric-info">
+            <h3>Completed</h3>
+            <p id="metric-admin-completed">0</p>
+          </div>
+        </div>
+        <div class="glass-card metric-card">
+          <div class="metric-icon orange">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div class="metric-info">
+            <h3>Pending</h3>
+            <p id="metric-admin-pending">0</p>
+          </div>
+        </div>
+        <div class="glass-card metric-card">
+          <div class="metric-icon purple">
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+          <div class="metric-info">
+            <h3>Completion %</h3>
+            <p id="metric-admin-percentage">0%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Layout -->
+      <div class="dashboard-layout">
+        <!-- Form Sidebar -->
+        <div class="glass-card admin-form">
+          <h2 class="panel-title"><i class="fa-solid fa-square-plus"></i> Assign New Task</h2>
+          <form id="add-task-form" onsubmit="handleAddTask(event)">
+            
+            <div class="form-group">
+              <label for="task-employee-id">Employee ID</label>
+              <div class="input-wrapper">
+                <input type="text" id="task-employee-id" class="form-control" placeholder="e.g. EMP101" required oninput="autoFillEmployeeName()">
+                <i class="fa-solid fa-id-card"></i>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="task-employee-name">Employee Name</label>
+              <div class="input-wrapper">
+                <input type="text" id="task-employee-name" class="form-control" placeholder="Employee Full Name" required>
+                <i class="fa-solid fa-user"></i>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="task-title">Title of Work</label>
+              <div class="input-wrapper">
+                <input type="text" id="task-title" class="form-control" placeholder="Brief description of task" required>
+                <i class="fa-solid fa-briefcase"></i>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="task-priority">Priority</label>
+              <select id="task-priority" class="form-control" required>
+                <option value="High">🔴 High</option>
+                <option value="Medium" selected>🟡 Medium</option>
+                <option value="Low">🟢 Low</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="task-deadline">Deadline</label>
+              <div class="input-wrapper">
+                <input type="date" id="task-deadline" class="form-control" required>
+                <i class="fa-solid fa-calendar-days"></i>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;" id="btn-add-task-submit">
+              <i class="fa-solid fa-circle-plus"></i> Assign Task
+            </button>
+          </form>
+        </div>
+
+        <!-- Task List Table -->
+        <div class="glass-card table-card">
+          <div class="table-header-row">
+            <h2 class="panel-title" style="margin-bottom: 0; border: none; padding-bottom: 0;">
+              <i class="fa-solid fa-tasks"></i> Active Corporate Tasks
+            </h2>
+            <!-- Dynamic Search Filter -->
+            <div class="input-wrapper" style="width: 250px;">
+              <input type="text" id="admin-search-input" class="form-control" placeholder="Filter by Employee ID/Name..." oninput="renderAdminTasksTable()" style="padding-top: 0.5rem; padding-bottom: 0.5rem;">
+              <i class="fa-solid fa-magnifying-glass" style="font-size: 0.9rem;"></i>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee ID</th>
+                  <th>Employee Name</th>
+                  <th>Task Title</th>
+                  <th>Priority</th>
+                  <th>Deadline</th>
+                  <th>Status</th>
+                  <th>Completed?</th>
+                  <th style="width: 80px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-tasks-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EMPLOYEE DASHBOARD VIEW -->
+    <section id="employee-dashboard-section" class="dashboard-view" style="display: none;">
+      
+      <!-- Summary / Welcome Section -->
+      <div class="metrics-grid">
+        <div class="glass-card metric-card">
+          <div class="metric-icon blue">
+            <i class="fa-solid fa-user-tag"></i>
+          </div>
+          <div class="metric-info">
+            <h3>Employee Profile</h3>
+            <p id="employee-profile-name">John Doe</p>
+          </div>
+        </div>
+        <div class="glass-card metric-card">
+          <div class="metric-icon purple">
+            <i class="fa-solid fa-hashtag"></i>
+          </div>
+          <div class="metric-info">
+            <h3>Employee ID</h3>
+            <p id="employee-profile-id">EMP000</p>
+          </div>
+        </div>
+        <div class="glass-card metric-card">
+          <div class="metric-icon orange">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+          <div class="metric-info">
+            <h3>My Pending Tasks</h3>
+            <p id="metric-emp-pending">0</p>
+          </div>
+        </div>
+        <div class="glass-card metric-card">
+          <div class="metric-icon green">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div class="metric-info">
+            <h3>Completed Tasks</h3>
+            <p id="metric-emp-completed">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Employee Task List -->
+      <div class="glass-card table-card" style="width: 100%;">
+        <div class="table-header-row">
+          <h2 class="panel-title" style="margin-bottom: 0; border: none; padding-bottom: 0;">
+            <i class="fa-solid fa-clipboard-list"></i> My Work Registry
+          </h2>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Task Title</th>
+                <th>Priority</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th style="width: 150px;">Toggle Status</th>
+              </tr>
+            </thead>
+            <tbody id="employee-tasks-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- App Footer -->
+  <footer>
+    <p>&copy; 2026 NexusFlow Management Inc. Built with Premium Glassmorphic Design.</p>
+  </footer>
+
+  <!-- Script logic file -->
+  <script src="app.js"></script>
+</body>
+</html>
